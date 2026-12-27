@@ -1,0 +1,5 @@
+services:
+  - type: web
+    name: ai-cloud-video-creator
+    runtime: docker
+    plan: free
