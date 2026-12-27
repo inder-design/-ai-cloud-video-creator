@@ -1,4 +1,4 @@
-import os, re, uuid, subprocess, shutil
+import os, re, uuid, subprocess, shutil, urllib.request, urllib.parse
 from pathlib import Path
 from fastapi import FastAPI, Form, BackgroundTasks
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
@@ -87,6 +87,51 @@ def make_card(text, topic, path, idx, total):
     d.text((105, 610), f"SCENE {idx+1} / {total}", font=get_font(24), fill=(145, 170, 205))
     img.save(path)
 
+
+def make_ai_image(prompt, path):
+    """
+    Try the public Pollinations image endpoint. If it is unavailable or rate-limited,
+    return False so the renderer can use a designed title card instead.
+    Optional POLLINATIONS_API_KEY may be supplied as a Render environment variable.
+    """
+    try:
+        safe_prompt = urllib.parse.quote(prompt[:700])
+        url = f"https://image.pollinations.ai/prompt/{safe_prompt}?width=1280&height=720&nologo=true"
+        headers = {"User-Agent": "AI-Cloud-Video-Creator/1.0"}
+        api_key = os.getenv("POLLINATIONS_API_KEY", "").strip()
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=90) as response:
+            data = response.read()
+        if not data or len(data) < 5000:
+            return False
+        tmp = str(path) + ".download"
+        with open(tmp, "wb") as f:
+            f.write(data)
+        with Image.open(tmp) as im:
+            im.convert("RGB").resize((1280, 720)).save(path, "JPEG", quality=90)
+        os.remove(tmp)
+        return True
+    except Exception:
+        try:
+            if os.path.exists(str(path) + ".download"):
+                os.remove(str(path) + ".download")
+        except Exception:
+            pass
+        return False
+
+def scene_prompt(topic, sentence, language, scene_index):
+    # Describe a visual scene rather than asking the image model to render text.
+    return (
+        "Create a photorealistic, cinematic 16:9 documentary still image for a YouTube video. "
+        "No words, no letters, no captions, no logos, no watermark. "
+        f"Topic: {topic}. Scene context: {sentence}. "
+        "Show a clear, visually rich scene that accurately represents this context, "
+        "natural realistic lighting, detailed environment, professional documentary photography. "
+        f"Scene number {scene_index + 1}."
+    )
+
 def render_job(job_id, topic, language, duration):
     try:
         JOBS[job_id]["status"] = "Creating scenes"
@@ -96,7 +141,10 @@ def render_job(job_id, topic, language, duration):
         audio_paths, card_paths = [], []
         for i, sentence in enumerate(sentences):
             card = work / f"scene_{i:02d}.png"
-            make_card(sentence, topic, card, i, len(sentences))
+            JOBS[job_id]["status"] = f"Creating AI image {i+1}/{len(sentences)}"
+            created = make_ai_image(scene_prompt(topic, sentence, language, i), card)
+            if not created:
+                make_card(sentence, topic, card, i, len(sentences))
             card_paths.append(card)
             audio = work / f"voice_{i:02d}.mp3"
             try:

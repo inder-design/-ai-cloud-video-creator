@@ -15,7 +15,7 @@ a{color:#83b7ff}.note{font-size:13px;color:#9aacc5;margin-top:18px}
 </style></head>
 <body><main>
 <section class="hero"><div style="color:#8dbdff;font-weight:bold;letter-spacing:2px">YOUR AI VIDEO STUDIO</div>
-<h1>AI Cloud Video Creator</h1><p class="muted">Enter a topic. Generate a narrated video in Punjabi, Hindi or English. This starter version creates cinematic title-card scenes with voiceover and MP4 export.</p></section>
+<h1>AI Cloud Video Creator</h1><p class="muted">Enter a topic. Generate a narrated video in Punjabi, Hindi or English. Creates AI-generated scene images when the image service is available, with narrated voiceover and MP4 export.</p></section>
 <section class="panel">
 <form id="form">
 <label for="topic">Video topic</label><input id="topic" name="topic" required placeholder="e.g. History of the Sikh Empire">
@@ -23,7 +23,7 @@ a{color:#83b7ff}.note{font-size:13px;color:#9aacc5;margin-top:18px}
 <label for="duration">Target duration</label><select id="duration" name="duration"><option>1–3 minutes</option><option>30–60 seconds</option></select>
 <button id="submit">Generate video</button></form>
 <div id="status" class="status" hidden></div>
-<p class="note">Requires internet for Google TTS and FFmpeg installed on the server. This MVP uses a starter script template; connect an LLM and image/video generation API for richer automatic content.</p>
+<p class="note">AI images are requested from an online image service. If the service is unavailable or rate-limited, the app automatically uses a title-card fallback. Voiceover requires internet access.</p>
 </section></main>
 <script>
 const form=document.getElementById('form'), statusBox=document.getElementById('status'), btn=document.getElementById('submit');

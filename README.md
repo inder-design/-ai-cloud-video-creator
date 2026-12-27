@@ -59,3 +59,7 @@ This is a runnable starter, not yet a fully autonomous generative-video platform
 6. Open the `onrender.com` URL when the deploy finishes.
 
 The Dockerfile installs FFmpeg. Render's free filesystem is ephemeral and the service may sleep after inactivity; generated videos can be lost after restarts. This starter is for testing, not production.
+
+
+## AI scene images
+The app now attempts to generate one cinematic 16:9 image per scene using the Pollinations image endpoint. If image generation fails or is rate-limited, it falls back to a local title card so video rendering can continue. You can optionally set `POLLINATIONS_API_KEY` in Render Environment if your provider account requires a key. Public endpoint availability, rate limits, and terms may change; this is not guaranteed unlimited free service.
